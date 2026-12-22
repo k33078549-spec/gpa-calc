@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حاسبة النسبة الموزونة للقبول الجامعي</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #f5f7fa, #c3cfe2);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: #ffffff;
+            padding: 28px;
+            border-radius: 16px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+            width: 100%;
+            max-width: 480px;
+        }
+        h2 {
+            text-align: center;
+            color: #1a365d;
+            margin-bottom: 16px;
+            font-size: 24px;
+        }
+        .presets {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        .preset-btn {
+            flex: 1;
+            min-width: 110px;
+            padding: 8px 10px;
+            background: #edf2f7;
+            color: #2d3748;
+            border: 1px solid #cbd5e0;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .preset-btn:hover {
+            background: #e2e8f0;
+        }
+        .weight-status {
+            font-size: 13px;
+            text-align: center;
+            margin-bottom: 18px;
+            padding: 9px 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            background: #e6fffa;
+            color: #234e52;
+            border: 1px solid #81e6d9;
+        }
+        .weight-status.error {
+            background: #fff5f5;
+            color: #9b2c2c;
+            border-color: #feb2b2;
+        }
+        .row-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #4a5568;
+        }
+        .weight-badge {
+            font-size: 12px;
+            color: #2b6cb0;
+            background: #ebf8ff;
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+        .input-group {
+            margin-bottom: 14px;
+        }
+        .pair-inputs {
+            display: grid;
+            grid-template-columns: 1fr 105px;
+            gap: 10px;
+        }
+        .sub-label {
+            display: block;
+            font-size: 11px;
+            color: #718096;
+            margin-bottom: 3px;
+        }
+        input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e0;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        input:focus {
+            border-color: #3182ce;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.2);
+        }
+        .calc-btn {
+            width: 100%;
+            padding: 13px;
+            background-color: #3182ce;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-top: 6px;
+        }
+        .calc-btn:hover:not(:disabled) {
+            background-color: #2b6cb0;
+        }
+        .calc-btn:disabled {
+            background-color: #a0aec0;
+            cursor: not-allowed;
+        }
+        .alert-box {
+            margin-top: 14px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            background: #fff5f5;
+            border: 1px solid #feb2b2;
+            color: #9b2c2c;
+            font-size: 13px;
+            display: none;
+            text-align: center;
+        }
+        .result {
+            margin-top: 18px;
+            padding: 16px;
+            background: #ebf8ff;
+            border: 1px solid #bee3f8;
+            border-radius: 10px;
+            text-align: center;
+            display: none;
+        }
+        .result h3 {
+            color: #2b6cb0;
+            font-size: 16px;
+            margin-bottom: 6px;
+        }
+        .result .final-score {
+            font-size: 26px;
+            font-weight: bold;
+            color: #1a365d;
+            margin-bottom: 10px;
+        }
+        .breakdown {
+            font-size: 13px;
+            color: #2d3748;
+            background: #ffffff;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #d6bcfa;
+            border-color: #bee3f8;
+            text-align: right;
+            line-height: 1.7;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>حاسبة النسبة الموزونة</h2>
+
+        <div class="presets">
+            <button type="button" class="preset-btn" onclick="applyPreset(30, 30, 40)">علمي/صحي (30-30-40)</button>
+            <button type="button" class="preset-btn" onclick="applyPreset(40, 60, 0)">إداري/إنساني (40-60-0)</button>
+            <button type="button" class="preset-btn" onclick="applyPreset(30, 40, 30)">متوازن (30-40-30)</button>
+        </div>
+
+        <div id="weightStatus" class="weight-status">
+            مجموع الأوزان الحالي: <span id="totalWeightText">100</span>% (يجب أن يساوي 100%)
+        </div>
+
+        <div class="input-group">
+            <div class="row-header">
+                <span>الثانوية العامة</span>
+                <span class="weight-badge" id="badgeHighschool">وزن: 30%</span>
+            </div>
+            <div class="pair-inputs">
+                <div>
+                    <label class="sub-label" for="highschool">الدرجة (من 100)</label>
+                    <input type="number" id="highschool" placeholder="مثال: 95" min="0" max="100" step="0.01">
+                </div>
+                <div>
+                    <label class="sub-label" for="wHighschool">النسبة %</label>
+                    <input type="number" id="wHighschool" value="30" min="0" max="100" step="0.1" oninput="updateWeights()">
+                </div>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <div class="row-header">
+                <span>اختبار القدرات</span>
+                <span class="weight-badge" id="badgeQudrat">وزن: 30%</span>
+            </div>
+            <div class="pair-inputs">
+                <div>
+                    <label class="sub-label" for="qudrat">الدرجة (من 100)</label>
+                    <input type="number" id="qudrat" placeholder="مثال: 85" min="0" max="100" step="0.01">
+                </div>
+                <div>
+                    <label class="sub-label" for="wQudrat">النسبة %</label>
+                    <input type="number" id="wQudrat" value="30" min="0" max="100" step="0.1" oninput="updateWeights()">
+                </div>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <div class="row-header">
+                <span>الاختبار التحصيلي</span>
+                <span class="weight-badge" id="badgeTahsili">وزن: 40%</span>
+            </div>
+            <div class="pair-inputs">
+                <div>
+                    <label class="sub-label" for="tahsili">الدرجة (من 100)</label>
+                    <input type="number" id="tahsili" placeholder="مثال: 90" min="0" max="100" step="0.01">
+                </div>
+                <div>
+                    <label class="sub-label" for="wTahsili">النسبة %</label>
+                    <input type="number" id="wTahsili" value="40" min="0" max="100" step="0.1" oninput="updateWeights()">
+                </div>
+            </div>
+        </div>
+
+        <button type="button" id="calcBtn" class="calc-btn" onclick="calculateWeightedGPA()">احسب النسبة الموزونة</button>
+
+        <div id="alertBox" class="alert-box"></div>
+
+        <div class="result" id="resultBox">
+            <h3>نسبتك الموزونة النهائية:</h3>
+            <div class="final-score" id="resultText">0.00%</div>
+            <div class="breakdown" id="breakdownText"></div>
+        </div>
+    </div>
+
+    <script>
+        function getWeights() {
+            const wH = parseFloat(document.getElementById('wHighschool').value) || 0;
+            const wQ = parseFloat(document.getElementById('wQudrat').value) || 0;
+            const wT = parseFloat(document.getElementById('wTahsili').value) || 0;
+            return { wH, wQ, wT };
+        }
+
+        function updateWeights() {
+            const { wH, wQ, wT } = getWeights();
+            const sum = +(wH + wQ + wT).toFixed(2);
+
+            document.getElementById('badgeHighschool').innerText = `وزن: ${wH}%`;
+            document.getElementById('badgeQudrat').innerText = `وزن: ${wQ}%`;
+            document.getElementById('badgeTahsili').innerText = `وزن: ${wT}%`;
+            document.getElementById('totalWeightText').innerText = sum;
+
+            const statusEl = document.getElementById('weightStatus');
+            const calcBtn = document.getElementById('calcBtn');
+
+            if (Math.abs(sum - 100) < 0.001) {
+                statusEl.classList.remove('error');
+                statusEl.innerHTML = `مجموع الأوزان الحالي: <span id="totalWeightText">${sum}</span>% (ممتاز، المجموع يساوي 100%)`;
+                calcBtn.disabled = false;
+                hideAlert();
+            } else {
+                statusEl.classList.add('error');
+                statusEl.innerHTML = `مجموع الأوزان الحالي: <span id="totalWeightText">${sum}</span>% (يجب أن يساوي 100%)`;
+                calcBtn.disabled = true;
+            }
+        }
+
+        function applyPreset(h, q, t) {
+            document.getElementById('wHighschool').value = h;
+            document.getElementById('wQudrat').value = q;
+            document.getElementById('wTahsili').value = t;
+            updateWeights();
+        }
+
+        function showAlert(msg) {
+            const alertBox = document.getElementById('alertBox');
+            alertBox.innerText = msg;
+            alertBox.style.display = 'block';
+        }
+
+        function hideAlert() {
+            const alertBox = document.getElementById('alertBox');
+            alertBox.style.display = 'none';
+        }
+
+        function calculateWeightedGPA() {
+            const { wH, wQ, wT } = getWeights();
+            const sum = +(wH + wQ + wT).toFixed(2);
+
+            if (Math.abs(sum - 100) >= 0.001) {
+                showAlert('تأكد أن مجموع نسب الأوزان يساوي 100% قبل الحساب.');
+                return;
+            }
+
+            const highschool = parseFloat(document.getElementById('highschool').value);
+            const qudrat = parseFloat(document.getElementById('qudrat').value);
+            const tahsili = parseFloat(document.getElementById('tahsili').value);
+
+            if ([highschool, qudrat, tahsili].some(val => isNaN(val) || val < 0 || val > 100)) {
+                showAlert('الرجاء إدخال جميع الدرجات بشكل صحيح بين 0 و 100.');
+                return;
+            }
+
+            hideAlert();
+
+            const partH = highschool * (wH / 100);
+            const partQ = qudrat * (wQ / 100);
+            const partT = tahsili * (wT / 100);
+            const weightedScore = partH + partQ + partT;
+
+            document.getElementById('resultText').innerText = weightedScore.toFixed(2) + '%';
+            document.getElementById('breakdownText').innerHTML = `
+                • الثانوية (${wH}%): <strong>${partH.toFixed(2)}</strong><br>
+                • القدرات (${wQ}%): <strong>${partQ.toFixed(2)}</strong><br>
+                • التحصيلي (${wT}%): <strong>${partT.toFixed(2)}</strong>
+            `;
+            document.getElementById('resultBox').style.display = 'block';
+        }
+
+        updateWeights();
+    </script>
+
+</body>
+</html>
